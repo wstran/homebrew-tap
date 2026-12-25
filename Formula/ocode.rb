@@ -1,15 +1,45 @@
 class Ocode < Formula
-  desc "Fast, no-frills terminal code reader and editor"
+  desc "Fast terminal code reader and editor that shows Markdown as a page"
   homepage "https://github.com/wstran/ocode"
-  url "https://github.com/wstran/ocode/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "3d7efda67056419d094d79cb47f923faf4a26c3d264351a27a02cb2eda78f071"
   license "MIT"
-  head "https://github.com/wstran/ocode.git", branch: "main"
 
-  depends_on "rust" => :build
+  head do
+    url "https://github.com/wstran/ocode.git", branch: "main"
+
+    depends_on "rust" => :build
+  end
+
+  on_macos do
+    on_arm do
+      url "https://github.com/wstran/ocode/releases/download/v1.3.0/ocode-aarch64-apple-darwin.tar.gz"
+      sha256 "ee210f5022a38e119104ccb5e92352531193854905054ab264e62f9ff2e534a8"
+    end
+
+    on_intel do
+      url "https://github.com/wstran/ocode/releases/download/v1.3.0/ocode-x86_64-apple-darwin.tar.gz"
+      sha256 "a7267c152e3fbb8f0b9514787476f4012c982066676ee5de82e468b34e093c82"
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "https://github.com/wstran/ocode/releases/download/v1.3.0/ocode-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "89ad6d71549e4cc7bb3b4738f5000273a6f98824c633a1483f5b5a7faf53ae61"
+    end
+
+    on_intel do
+      url "https://github.com/wstran/ocode/releases/download/v1.3.0/ocode-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "a8b64600469a41f6371f6864af9de042c6a5be357373c377c3fe8583ba78e009"
+    end
+  end
 
   def install
-    system "cargo", "install", *std_cargo_args
+    if build.head?
+      system "cargo", "install", *std_cargo_args
+    else
+      bin.install "ocode"
+      doc.install "THIRD-PARTY-LICENSES.txt"
+    end
   end
 
   def caveats
@@ -26,7 +56,6 @@ class Ocode < Formula
     assert_match "ocode #{version}", shell_output("#{bin}/ocode --version")
 
     # Opening a missing path must fail loudly rather than start the UI.
-    (testpath/"hello.rs").write("fn main() {}\n")
     assert_match "does not exist", shell_output("#{bin}/ocode /nonexistent 2>&1", 1)
   end
 end
